@@ -33,6 +33,7 @@ export function EventForm({
   lockedNote,
   footnote,
   done,
+  introduction,
 }: {
   action: (prev: EventFormState, formData: FormData) => Promise<EventFormState>;
   initial: EventFormValues;
@@ -45,12 +46,58 @@ export function EventForm({
   footnote?: ReactNode;
   // Shown instead of the form after a successful submit.
   done?: ReactNode;
+  introduction?: ReactNode;
 }) {
   const [state, formAction, pending] = useActionState(action, {});
   const formRef = useRef<HTMLFormElement>(null);
   const [dirty, setDirty] = useState(false);
+  // Keep the same inputs mounted across steps, including the uploaded poster.
+  // The host edit page does not supply an introduction and remains a single form.
+  const guided = Boolean(introduction);
+  const [step, setStep] = useState<"intro" | "details" | "extras" | "private">("intro");
+  const [mobile, setMobile] = useState(false);
+  useEffect(() => {
+    if (!guided) return;
+    const query = window.matchMedia("(max-width: 900px)");
+    const sync = () => setMobile(query.matches);
+    sync();
+    query.addEventListener("change", sync);
+    return () => query.removeEventListener("change", sync);
+  }, [guided]);
+
+  const screen = !mobile && step === "extras" ? "details" : step;
+  const [lastReply, setLastReply] = useState(state);
+  if (guided && state !== lastReply) {
+    setLastReply(state);
+    const errors = state.fieldErrors ?? {};
+    if (["title", "county", "date", "start_time", "end_time", "description"].some(key => errors[key])) {
+      setStep("details");
+    } else if (["repeats", "repeat_until", "capacity", "external_registration_url", "poster_path"].some(key => errors[key])) {
+      setStep(mobile ? "extras" : "details");
+    }
+  }
+
+  function go(next: typeof step) {
+    if (pending) return;
+    setStep(next);
+    requestAnimationFrame(() => {
+      const target = formRef.current;
+      target?.focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    });
+  }
+
+  function advance() {
+    const form = formRef.current;
+    if (!form || form.querySelector('input[type="file"]:disabled')) return;
+    for (const field of form.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>("input,select,textarea")) {
+      if (field.getClientRects().length && !field.reportValidity()) return;
+    }
+    go(screen === "details" && mobile ? "extras" : "private");
+  }
+
   useFocusFirstError(formRef, state);
-  useUnsavedChanges(dirty && !pending);
+  useUnsavedChanges(dirty && !pending && !state.done);
 
   const v = state.values ?? initial;
   const e = state.fieldErrors ?? {};
@@ -72,11 +119,28 @@ export function EventForm({
     <form
       ref={formRef}
       key={formKey}
+      tabIndex={guided ? -1 : undefined}
+      aria-label={guided ? ({ intro: "How it works", details: "Event details", extras: "Event extras", private: "Private details" })[screen] : undefined}
+      onSubmit={event => {
+        if (guided && screen !== "private") {
+          event.preventDefault();
+          if (screen === "intro") go("details");
+          else advance();
+        }
+      }}
       action={formAction}
       noValidate
       onChange={() => setDirty(true)}
       className="event-form relative space-y-8"
     >
+      {guided && screen === "intro" && (
+        <>
+          {introduction}
+          <div className="host-actions">
+            <button type="button" className="host-next" onClick={() => go("details")}>Host an event</button>
+          </div>
+        </>
+      )}
       {state.error ? <FormAlert>{state.error}</FormAlert> : null}
       {state.notice ? (
         <div role="status" className="rounded-control border border-border bg-surface p-4 font-medium">
@@ -84,10 +148,10 @@ export function EventForm({
         </div>
       ) : null}
 
-      <fieldset className="space-y-5 rounded-card border border-border bg-surface p-5 md:p-6">
+      <fieldset hidden={guided && (screen === "intro" || screen === "private")} className="space-y-5 rounded-card border border-border bg-surface p-5 md:p-6">
         <legend className="flex items-center gap-2 px-1 font-heading text-xl font-semibold">
           <EyeIcon className="text-accent" />
-          1. Event details
+          {guided && screen === "extras" ? "Event extras" : "1. Event details"}
         </legend>
         <p className="-mt-2 text-muted">Visible to everyone on the website.</p>
 
@@ -101,68 +165,76 @@ export function EventForm({
         <div className="event-form-columns">
           <div className="event-form-col">
             <p className="event-form-col-title">When and where</p>
-            <InputField id="title" label="Event title" required maxLength={LIMITS.title} placeholder="e.g. Coffee meetup, hill walk, book club" defaultValue={v.title} error={e.title} />
-            <div className="grid gap-5 sm:grid-cols-2">
-              <SelectField id="county" label="County" required defaultValue={v.county} error={e.county} disabled={isLocked("county")} hint={lockHint("county")}>
-                <option value="">Select a county</option>
-                {COUNTY_NAMES.map((name) => (
-                  <option key={name} value={name}>
-                    {name}
-                  </option>
-                ))}
-              </SelectField>
-              <InputField id="date" label="Date" type="date" required min={today} defaultValue={v.date} error={e.date} readOnly={isLocked("date")} hint={lockHint("date")} />
-              <InputField id="start_time" label="Start time" type="time" required defaultValue={v.start_time} error={e.start_time} readOnly={isLocked("start_time")} hint={lockHint("start_time")} />
-              <InputField id="end_time" label="End time" type="time" required defaultValue={v.end_time} error={e.end_time} readOnly={isLocked("end_time")} hint={lockHint("end_time")} />
+            <div className="contents" hidden={guided && screen === "extras"}>
+              <InputField id="title" label="Event title" required maxLength={LIMITS.title} placeholder="e.g. Coffee meetup, hill walk, book club" defaultValue={v.title} error={e.title} />
+              <div className="grid gap-5 sm:grid-cols-2">
+                <SelectField id="county" label="County" required defaultValue={v.county} error={e.county} disabled={isLocked("county")} hint={lockHint("county")}>
+                  <option value="">Select a county</option>
+                  {COUNTY_NAMES.map((name) => (
+                    <option key={name} value={name}>
+                      {name}
+                    </option>
+                  ))}
+                </SelectField>
+                <InputField id="date" label="Date" type="date" required min={today} defaultValue={v.date} error={e.date} readOnly={isLocked("date")} hint={lockHint("date")} />
+                <InputField id="start_time" label="Start time" type="time" required defaultValue={v.start_time} error={e.start_time} readOnly={isLocked("start_time")} hint={lockHint("start_time")} />
+                <InputField id="end_time" label="End time" type="time" required defaultValue={v.end_time} error={e.end_time} readOnly={isLocked("end_time")} hint={lockHint("end_time")} />
             </div>
             {/* A disabled select isn't sent with the form, so send the locked county separately. */}
             {isLocked("county") ? <input type="hidden" name="county" value={v.county} /> : null}
-            <RepeatFields values={v} errors={e} locked={isLocked("repeats")} lockHint={lockHint("repeats")} min={v.date || today} />
-            <InputField
-              id="capacity"
-              label="How many people can come?"
-              type="number"
-              inputMode="numeric"
-              min={1}
-              max={LIMITS.capacityMax}
-              hint="Leave empty if there's no limit."
-              defaultValue={v.capacity}
-              error={e.capacity}
-            />
+            </div>
+            <div className="contents" hidden={guided && mobile && screen === "details"}>
+              <RepeatFields values={v} errors={e} locked={isLocked("repeats")} lockHint={lockHint("repeats")} min={v.date || today} />
+              <InputField
+                id="capacity"
+                label="How many people can come?"
+                type="number"
+                inputMode="numeric"
+                min={1}
+                max={LIMITS.capacityMax}
+                hint="Leave empty if there's no limit."
+                defaultValue={v.capacity}
+                error={e.capacity}
+              />
+            </div>
           </div>
           <div className="event-form-col">
             <p className="event-form-col-title">What to expect</p>
-            <TextAreaField
-              id="description"
-              label="Description"
-              required
-              rows={6}
-              maxLength={LIMITS.description}
-              hint={`Tell people what to expect, what to bring and anything about access. Up to ${LIMITS.description} characters.`}
-              placeholder="A relaxed walk at an easy pace, followed by tea…"
-              defaultValue={v.description}
-              error={e.description}
-            />
-            <InputField
-              id="external_registration_url"
-              label="Registration link"
-              type="url"
-              inputMode="url"
-              maxLength={LIMITS.url}
-              placeholder="https://www.eventbrite.ie/…"
-              hint="Only if people must sign up on another website, like Eventbrite. We'll show a “Register here” button that opens it, instead of our own form."
-              defaultValue={v.external_registration_url}
-              error={e.external_registration_url}
-            />
-            <PosterUpload defaultPath={v.poster_path} error={e.poster_path} onChange={() => setDirty(true)} />
+            <div className="contents" hidden={guided && screen === "extras"}>
+              <TextAreaField
+                id="description"
+                label="Description"
+                required
+                rows={6}
+                maxLength={LIMITS.description}
+                hint={`Tell people what to expect, what to bring and anything about access. Up to ${LIMITS.description} characters.`}
+                placeholder="A relaxed walk at an easy pace, followed by tea…"
+                defaultValue={v.description}
+                error={e.description}
+              />
+            </div>
+            <div className="contents" hidden={guided && mobile && screen === "details"}>
+              <InputField
+                id="external_registration_url"
+                label="Registration link"
+                type="url"
+                inputMode="url"
+                maxLength={LIMITS.url}
+                placeholder="https://www.eventbrite.ie/…"
+                hint="Only if people must sign up on another website, like Eventbrite. We'll show a “Register here” button that opens it, instead of our own form."
+                defaultValue={v.external_registration_url}
+                error={e.external_registration_url}
+              />
+              <PosterUpload defaultPath={v.poster_path} error={e.poster_path} onChange={() => setDirty(true)} />
+            </div>
           </div>
         </div>
       </fieldset>
 
-      <fieldset className="space-y-5 rounded-card border-2 border-private-border bg-private p-5 md:p-6">
+      <fieldset hidden={guided && screen !== "private"} className="space-y-5 rounded-card border-2 border-private-border bg-private p-5 md:p-6">
         <legend className="flex items-center gap-2 rounded-control bg-private px-1 font-heading text-xl font-semibold">
           <LockIcon className="text-primary" />
-          2. Private details
+          {guided && mobile ? "Private details" : "2. Private details"}
         </legend>
         <p className="-mt-2">
           <strong>Only visible to our team.</strong> These are never shown on the website.
@@ -200,7 +272,7 @@ export function EventForm({
       </fieldset>
 
       {withConsent ? (
-        <div className="space-y-3">
+        <div hidden={guided && screen !== "private"} className="space-y-3">
           <p className="text-muted">
             We use these details only to review and run your event. Private details are deleted 7 days after the event.{" "}
             <Link href="/privacy" className="font-medium text-primary underline underline-offset-4">
@@ -215,21 +287,36 @@ export function EventForm({
 
       <Honeypot />
       {footnote ? <p className="text-muted">{footnote}</p> : null}
-      <button
-        type="submit"
-        disabled={pending}
-        aria-busy={pending || undefined}
-        className="inline-flex min-h-tap w-full items-center justify-center gap-2 rounded-control bg-primary px-6 font-medium text-on-primary hover:bg-primary-hover disabled:cursor-wait disabled:opacity-60 sm:w-auto"
-      >
-        {pending ? (
+      <div className={guided ? "host-actions" : "contents"} hidden={guided && screen === "intro"}>
+        {guided && (
           <>
-            <span aria-hidden className="h-4 w-4 animate-spin rounded-full border-2 border-on-primary border-t-transparent" />
-            {pendingLabel}
+            <button type="button" disabled={pending} className="host-back" onClick={() => go("intro")}>Intro</button>
+            <button type="button" className="host-step" aria-label="Event details" aria-current={screen === "details" ? "step" : undefined} disabled={pending} onClick={() => go("details")}>1</button>
+            {mobile && (
+              <button type="button" className="host-step" aria-label="Event extras" aria-current={screen === "extras" ? "step" : undefined} disabled={pending} onClick={() => screen === "details" ? advance() : go("extras")}>2</button>
+            )}
           </>
-        ) : (
-          submitLabel
         )}
-      </button>
+        {guided && screen !== "private" ? (
+          <button type="button" className="host-next" onClick={advance}>Next</button>
+        ) : (
+          <button
+            type="submit"
+            disabled={pending}
+            aria-busy={pending || undefined}
+            className="inline-flex min-h-tap w-full items-center justify-center gap-2 rounded-control bg-primary px-6 font-medium text-on-primary hover:bg-primary-hover disabled:cursor-wait disabled:opacity-60 sm:w-auto"
+          >
+            {pending ? (
+              <>
+                <span aria-hidden className="h-4 w-4 animate-spin rounded-full border-2 border-on-primary border-t-transparent" />
+                {pendingLabel}
+              </>
+            ) : (
+              submitLabel
+            )}
+          </button>
+        )}
+      </div>
     </form>
   );
 }
