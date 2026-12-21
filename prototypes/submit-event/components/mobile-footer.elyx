@@ -1,0 +1,412 @@
+import "images/vector27.svg" as vector27
+import "images/vector28.svg" as vector28
+import "images/vector29.svg" as vector29
+import "images/vector30.svg" as vector30
+
+export Footer = frame {
+  left: 0px,
+  top: 1296px,
+  width: 390px,
+  height: 300px,
+  fill: rgb(18.8235%, 12.9412%, 24.7059%),
+  corner-radius: [40px, 40px, 0px, 0px],
+  overflow: .clip,
+  children: [
+    ccconnectionloops,
+    ccdoodle,
+    ccdoodle2,
+    Footerinner,
+    ccfooterwordmark
+  ],
+
+  ccconnectionloops = asset {
+    left: 180px,
+    top: 0px,
+    width: 256px,
+    height: 117.33px,
+    opacity: 0.1,
+    contents: vector27
+  }
+
+  ccdoodle = asset {
+    left: 310px,
+    top: 28px,
+    width: 28px,
+    height: 28px,
+    contents: vector28
+  }
+
+  ccdoodle2 = asset {
+    left: 354px,
+    top: 20px,
+    width: 24px,
+    height: 24px,
+    contents: vector29
+  }
+
+  Footerinner = frame {
+    left: 0px,
+    top: 0px,
+    width: 390px,
+    height: 250px,
+    children: [ccmaxwsm, ccdiv, layer1],
+
+    ccmaxwsm = frame {
+      left: 16px,
+      top: 32px,
+      width: 358px,
+      height: 102.16px,
+      children: [ccfooterbrand, ccfooterdescription],
+
+      ccfooterbrand = frame {
+        left: 0px,
+        top: 0px,
+        width: 358px,
+        height: 40px,
+        children: [ccbrandmark, ccfontheading],
+
+        ccbrandmark = asset {
+          left: 0px,
+          top: 0px,
+          width: 40px,
+          height: 40px,
+          contents: vector30
+        }
+
+        ccfontheading = frame {
+          left: 52px,
+          top: 8.75px,
+          width: 201.38px,
+          height: 22.5px,
+          children: Copy,
+
+          Copy = text {
+            left: 0px,
+            top: -0.75px,
+            width: .auto,
+            height: 25.5px,
+            fill: .white,
+            contents: "Conscious Connections",
+            font-size: 18,
+            font-family: "Poppins Medium",
+            font-style: "Regular",
+            line-height: 1.25
+          }
+        }
+      }
+
+      ccfooterdescription = frame {
+        left: 0px,
+        top: 52px,
+        width: 358px,
+        height: 50.16px,
+        children: Copy,
+
+        Copy = text {
+          left: 0px,
+          top: -0.04px,
+          width: 358px,
+          height: 28.08px,
+          fill: rgb(89.0196%, 82.7451%, 98.4314%),
+          contents: "A community for LGBTQ+ women and non-binary people across the island of Ireland.",
+          font-size: 10,
+          font-family: "Poppins",
+          font-style: "Regular",
+          line-height: 1.65
+        }
+      }
+    }
+  }
+
+  ccdiv = frame {
+    left: 16px,
+    top: 136px,
+    width: 126.13px,
+    height: 201.11px,
+    children: [ccfooternavtitle, ccli, ccflex, ccli3, ccli4],
+
+    ccfooternavtitle = frame {
+      left: 0px,
+      top: 0px,
+      width: 126.13px,
+      height: 21.11px,
+      children: Copy,
+
+      Copy = text {
+        left: 0px,
+        top: -0.06px,
+        width: .auto,
+        height: 24.12px,
+        fill: rgb(85.4902%, 75.2941%, 96.8627%),
+        contents: "EXPLORE",
+        font-size: 10,
+        font-family: "Poppins SemiBold",
+        font-style: "Regular",
+        line-height: 1.65
+      }
+    }
+  }
+
+  ccli = frame {
+    left: 0px,
+    top: 10.2708px,
+    width: 126.13px,
+    height: 44px,
+    children: ccflex,
+
+    ccflex = frame {
+      left: 0px,
+      top: 0px,
+      width: 126.13px,
+      height: 44px,
+      children: [Copy, Footer.Copy, Copy_2],
+
+      Copy = text {
+        left: 0px,
+        top: 8.1px,
+        width: .auto,
+        height: 29.4px,
+        fill: .white,
+        contents: "Events",
+        font-size: 8,
+        font-family: "Poppins Medium",
+        font-style: "Regular",
+        line-height: 1.65
+      }
+    }
+  }
+
+  Copy = text {
+    left: 0px,
+    top: 22px,
+    width: .auto,
+    height: 29.4px,
+    fill: .white,
+    contents: "Stories & Poetry",
+    font-size: 8,
+    font-family: "Poppins Medium",
+    font-style: "Regular",
+    line-height: 1.65
+  }
+
+  Copy_2 = text {
+    left: 0px,
+    top: 37px,
+    width: .auto,
+    height: 29.4px,
+    fill: .white,
+    contents: "Podcasts",
+    font-size: 8,
+    font-family: "Poppins Medium",
+    font-style: "Regular",
+    line-height: 1.65
+  }
+
+  ccflex = frame {
+    left: 0px,
+    top: 69.11px,
+    width: 126.13px,
+    height: 44px,
+    children: Copy_3
+  }
+
+  Copy_3 = text {
+    left: 0px,
+    top: -7.8392px,
+    width: .auto,
+    height: 29.4px,
+    fill: .white,
+    contents: "Gallery",
+    font-size: 8,
+    font-family: "Poppins Medium",
+    font-style: "Regular",
+    line-height: 1.65
+  }
+
+  ccli3 = frame {
+    left: 0px,
+    top: 113.11px,
+    width: 126.13px,
+    height: 44px,
+    children: ccflex,
+
+    ccflex = frame {
+      left: 0px,
+      top: 0px,
+      width: 126.13px,
+      height: 44px
+    }
+  }
+
+  ccli4 = frame {
+    left: 0px,
+    top: 157.11px,
+    width: 126.13px,
+    height: 44px,
+    children: ccflex,
+
+    ccflex = frame {
+      left: 0px,
+      top: 0px,
+      width: 126.13px,
+      height: 44px
+    }
+  }
+
+  layer1 = frame {
+    left: 158px,
+    top: 136px,
+    width: 185.1899px,
+    height: 67.0599px,
+    children: [Copy_4, ccli_2, ccflex_2, ccflex_3]
+  }
+
+  Copy_4 = text {
+    left: 0px,
+    top: 0.0001px,
+    width: .auto,
+    height: 24.12px,
+    fill: rgb(85.4902%, 75.2941%, 96.8627%),
+    contents: "MORE",
+    font-size: 10,
+    font-family: "Poppins SemiBold",
+    font-style: "Regular",
+    line-height: 1.65
+  }
+
+  ccli_2 = frame {
+    left: 0px,
+    top: 9.1697px,
+    width: 185.19px,
+    height: 24px
+  }
+
+  ccflex_2 = frame {
+    left: 0px,
+    top: 9.1697px,
+    width: 185.19px,
+    height: 44px,
+    children: [Copy, ccli2],
+
+    Copy = text {
+      left: 0px,
+      top: 8.1px,
+      width: .auto,
+      height: 29.4px,
+      fill: .white,
+      contents: "Host an event",
+      font-size: 8,
+      font-family: "Poppins Medium",
+      font-style: "Regular",
+      line-height: 1.65
+    }
+
+    ccli2 = frame {
+      left: 0px,
+      top: 13.89px,
+      width: 185.19px,
+      height: 18px
+    }
+  }
+
+  ccflex_3 = frame {
+    left: 0px,
+    top: 23.0602px,
+    width: 185.19px,
+    height: 44px,
+    children: [Copy, ccli5],
+
+    Copy = text {
+      left: 0px,
+      top: 8.1px,
+      width: .auto,
+      height: 29.4px,
+      fill: .white,
+      contents: "About",
+      font-size: 8,
+      font-family: "Poppins Medium",
+      font-style: "Regular",
+      line-height: 1.65
+    }
+
+    ccli5 = frame {
+      left: 0px,
+      top: 16px,
+      width: 185.19px,
+      height: 22px,
+      children: ccflex,
+
+      ccflex = frame {
+        left: 0px,
+        top: 0px,
+        width: 185.19px,
+        height: 44px,
+        children: [Copy, ccli6],
+
+        Copy = text {
+          left: 0px,
+          top: 8.1px,
+          width: .auto,
+          height: 29.4px,
+          fill: .white,
+          contents: "Community Guidelines",
+          font-size: 8,
+          font-family: "Poppins Medium",
+          font-style: "Regular",
+          line-height: 1.65
+        }
+      }
+    }
+  }
+
+  ccli6 = frame {
+    left: 0px,
+    top: 16px,
+    width: 185.19px,
+    height: 22px,
+    children: ccflex,
+
+    ccflex = frame {
+      left: 0px,
+      top: 0px,
+      width: 185.19px,
+      height: 44px,
+      children: Copy,
+
+      Copy = text {
+        left: 0px,
+        top: 8.1px,
+        width: .auto,
+        height: 29.4px,
+        fill: .white,
+        contents: "Privacy",
+        font-size: 8,
+        font-family: "Poppins Medium",
+        font-style: "Regular",
+        line-height: 1.65
+      }
+    }
+  }
+
+  ccfooterwordmark = frame {
+    left: 0px,
+    top: 253px,
+    width: 390px,
+    height: 32px,
+    children: Copy,
+
+    Copy = text {
+      left: 16px,
+      top: -0.5px,
+      width: .auto,
+      height: 35px,
+      fill: rgb(85.4902%, 75.2941%, 96.8627%),
+      contents: "Conscious Connections",
+      font-size: 23,
+      font-family: "Poppins SemiBold",
+      font-style: "Regular",
+      line-height: 1,
+      letter-spacing: -2%
+    }
+  }
+}
