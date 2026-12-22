@@ -6,7 +6,6 @@ import { EventPoster } from "@/components/public/event-poster";
 import { ArrowLeftIcon, ArrowRightIcon, CalendarIcon, ClockIcon, PinIcon, RepeatIcon } from "@/components/public/icons";
 import { PageIntro } from "@/components/public/section-heading";
 import { countyBySlug } from "@/lib/counties";
-import { formatDate, formatTimeRange } from "@/lib/format";
 import { endOfDublinWeek } from "@/lib/dublin-time";
 import { describeRecurrence } from "@/lib/events/recurrence";
 import { endOfToday, eventGenre, GENRES, getPlacesLeft, listEvents, PAGE_SIZE, placesBadge, seriesOf, type PublicEvent, type When } from "@/lib/public/events";
@@ -16,6 +15,19 @@ import "./discovery.css";
 export const metadata: Metadata = {
   title: "Events",
   description: "Discover local events for LGBTQ+ women and non-binary people across the island of Ireland.",
+};
+
+const dateOptions = { timeZone: "Europe/Dublin", year: "numeric", month: "long", day: "numeric" } as const;
+const dateFormat = new Intl.DateTimeFormat("en-GB", dateOptions);
+const longDate = new Intl.DateTimeFormat("en-GB", { ...dateOptions, weekday: "long" });
+const timeFormat = new Intl.DateTimeFormat("en-US", { timeZone: "Europe/Dublin", hour: "numeric", minute: "2-digit", hour12: true });
+const taglines = {
+  Coffee: "A little time together",
+  Walk: "Fresh air, good company",
+  Fun: "Make something together",
+  Talk: "Stories and conversation",
+  Party: "Celebrate together",
+  Other: "Conscious Connections",
 };
 
 type Props = { searchParams: Promise<{ county?: string; genre?: string; when?: string; period?: string; page?: string }> };
@@ -85,27 +97,35 @@ export default async function EventsPage({ searchParams }: Props) {
                 const badge = placesBadge(places.get(event.id));
                 const repeats = describeRecurrence(seriesOf(event));
                 const category = eventGenre(event);
+                const start = new Date(event.start_at);
+                const time = timeFormat.format(start);
+                const countyName = event.county.replace(/^Co\. /, "");
                 return (
                   <li key={event.id} data-genre={category}>
-                    <Link href={`/events/${event.id}`}>
-                      {event.poster_path ? (
-                        <EventPoster event={event} sizes="(max-width: 800px) 100vw, 33vw" />
-                      ) : (
-                        <div className="discover-poster" aria-hidden="true">
-                          <small>Conscious Connections</small>
-                          <span>{event.title}</span>
+                    <Link className="listing-card" href={`/events/${event.id}`}>
+                      <div className="listing-art">
+                        {event.poster_path && <EventPoster event={event} sizes="(max-width: 800px) 100vw, 33vw" />}
+                      </div>
+                      <h3>{event.title}</h3>
+                      <span className="listing-sub">{taglines[category]}</span>
+                      <div className="listing-date">
+                        <CalendarIcon size={16} />
+                        <time dateTime={event.start_at}>
+                          <span>{dateFormat.format(start)} · {time}</span>
+                          <span>{longDate.format(start)}</span>
+                        </time>
+                      </div>
+                      <div className="listing-time"><ClockIcon size={16} />{time}</div>
+                      <div className="listing-description">{event.description}</div>
+                      <div className="listing-place"><PinIcon size={16} />{countyName}</div>
+                      <div className="listing-tag"><span>{period(event)} · </span>{category} · {countyName}</div>
+                      <span className="listing-action">View event <ArrowRightIcon size={15} /></span>
+                      {(badge || repeats) && (
+                        <div className="listing-status">
+                          {repeats && <span><RepeatIcon size={14} />{repeats}</span>}
+                          {badge && <span>{repeats && badge.full ? "Next date full" : badge.label}</span>}
                         </div>
                       )}
-                      <div className="discover-body">
-                        <small>{period(event)} · {category} · {event.county}</small>
-                        <h3>{event.title}</h3>
-                        <p><CalendarIcon size={16} /><time dateTime={event.start_at}>{formatDate(event.start_at)}</time></p>
-                        <p><ClockIcon size={16} />{formatTimeRange(event.start_at, event.end_at)}</p>
-                        <p><PinIcon size={16} />{event.county}</p>
-                        {repeats && <p><RepeatIcon size={16} />{repeats}</p>}
-                        {badge && <strong>{repeats && badge.full ? "Next date full" : badge.label}</strong>}
-                        <span>View event <ArrowRightIcon size={16} /></span>
-                      </div>
                     </Link>
                   </li>
                 );
