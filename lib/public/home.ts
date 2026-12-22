@@ -10,12 +10,12 @@ export async function getHomeData() {
     getSections("home"),
     getUpcomingEvents(3),
     getStories(3),
-    getPodcasts(1),
+    getPodcasts(3),
     getGallery(6),
   ]);
   const places = await getPlacesLeft(events.filter((e) => e.capacity).map((e) => e.id));
   const podcast = podcasts[0] ?? null;
-  return { sections, events, places, stories, podcast, media: podcast ? podcastMedia(podcast) : null, gallery };
+  return { sections, events, places, stories, podcasts, podcast, media: podcast ? podcastMedia(podcast) : null, gallery };
 }
 
 export type HomeData = Awaited<ReturnType<typeof getHomeData>>;
