@@ -38,7 +38,6 @@ export function HomeHero({ s }: { s: Sections }) {
           <h1 className="home-hero-title font-heading text-4xl leading-tight font-semibold md:text-5xl">
             <Headline text={hero.heading} />
           </h1>
-          {hero.body ? <RichText text={hero.body} className="mt-4 text-lg" /> : null}
           <div className="mt-6 flex flex-wrap gap-3">
             <Link href="/events" className={buttonClass("primary")}>
               {buttons.heading}
