@@ -5,7 +5,7 @@
 }
 .host-flow [hidden] { display: none !important; }
 .host-heading { display: flex; flex-direction: column; align-items: center; gap: .5rem; margin-bottom: 1.5rem; }
-.host-heading h1 { font-size: 2.75rem; font-weight: 500; line-height: 1.25; letter-spacing: -.02em; }
+.host-heading h1 { font-size: 2.75rem; font-weight: 600; line-height: 1.25; letter-spacing: -.02em; }
 .host-heading p { font-size: .8rem; font-weight: 600; color: var(--color-primary); text-transform: uppercase; }
 .host-heading p::before { content: "✦"; margin-right: .65rem; }
 .host-intro { max-width: 1010px; position: relative; margin-inline: auto; text-align: center; }
@@ -25,9 +25,9 @@
 .host-flow .event-form-columns { grid-template-columns: repeat(2, minmax(0,1fr)); gap: clamp(2rem,5vw,4rem); }
 .host-flow :is(input:not([type=checkbox],[type=file]), textarea, select) { min-width: 0; border-radius: 12px; }
 .host-flow #description { min-height: 176px; }
-.host-flow .event-form > .space-y-3 { max-width: 960px; margin-inline: auto; font-size: .9rem; }
+.host-flow .event-form > .space-y-3 { max-width: 960px; margin-inline: auto; font-size: 1rem; }
 .host-actions { display: flex; justify-content: center; align-items: center; gap: 1rem; }
-.host-actions button { min-height: 44px; cursor: pointer; border-radius: 999px; font-weight: 500; }
+.host-actions button { min-height: 44px; cursor: pointer; border-radius: 999px; font-weight: 600; }
 .host-actions button:disabled { opacity: .6; cursor: wait; }
 .host-back { text-decoration: underline; text-underline-offset: 4px; color: var(--color-primary); }
 .host-step { width: 44px; border: 1px solid var(--color-primary); color: var(--color-primary); flex-shrink: 0; }
@@ -43,7 +43,7 @@
   .host-heading h1 { font-size: 1.875rem; }
   .host-heading p { order: -1; }
   .host-intro { text-align: left; }
-  .host-copy, .host-intro .submit-step .text-sm { font-size: .9rem; }
+  .host-copy, .host-intro .submit-step .text-sm { font-size: 1rem; }
   .host-intro .submit-tips { display: none; }
   .host-intro .submit-steps { padding: 1.5rem; margin-block: 1.5rem; }
   .host-intro .submit-steps ol { display: grid; gap: 1.25rem; margin-top: 1rem; }

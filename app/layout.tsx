@@ -1,13 +1,19 @@
 import type { Metadata, Viewport } from "next";
-import { Poppins } from "next/font/google";
+import { Fraunces, Quicksand } from "next/font/google";
 import "./globals.css";
 import { siteUrl as siteUrlFromEnv } from "@/lib/links";
 
 // Self-hosted at build time by next/font: no requests to Google from visitors' browsers.
-const body = Poppins({
-  weight: ["400", "500", "600"],
+const body = Quicksand({
   subsets: ["latin"],
   variable: "--font-body-loaded",
+  display: "swap",
+});
+
+const heading = Fraunces({
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+  variable: "--font-heading-loaded",
   display: "swap",
 });
 
@@ -26,7 +32,7 @@ export const viewport: Viewport = { themeColor: "#f1e9ff" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-IE" className={body.variable}>
+    <html lang="en-IE" className={`${body.variable} ${heading.variable}`}>
       <body className="min-h-screen antialiased">{children}</body>
     </html>
   );

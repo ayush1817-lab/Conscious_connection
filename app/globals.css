@@ -41,9 +41,9 @@
   --radius-control: 1.5rem;
   --radius-card: 1.25rem;
 
-  /* Poppins is self-hosted by next/font. Regular body, medium headings. */
+  /* Variable families are self-hosted by next/font. */
   --font-body: var(--font-body-loaded), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-  --font-heading: var(--font-body-loaded), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-heading-loaded), Georgia, serif;
 
   /* Accessibility minimums from the spec. */
   --size-tap-target: 44px;
@@ -76,7 +76,7 @@
   --radius-card: var(--radius-card);
 
   --font-sans: var(--font-body);
-  --font-heading: var(--font-heading);
+  --font-heading: var(--font-display);
 
   --spacing-tap: var(--size-tap-target);
 }
@@ -89,16 +89,24 @@ body {
   background: var(--color-background);
   color: var(--color-text);
   font-family: var(--font-body);
+  font-weight: 500;
   line-height: 1.65;
 }
 
 /* Shared typography reaches public pages, host forms and the admin area. */
-h1, h2, h3 { font-weight: 500; letter-spacing: -0.03em; }
-.font-heading {
-  font-weight: 500;
-  letter-spacing: -0.035em;
+h1, h2, h3, h4, h5, h6, .font-heading, .footer-wordmark, .event-form legend {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.015em;
   line-height: 1.25;
   overflow-wrap: anywhere;
+}
+h1, h2 { text-wrap: balance; }
+.story-pull-quote, .story-quote, .hero-sticker { font-family: var(--font-display); }
+.site-wordmark, button, input, select, textarea { font-family: var(--font-body); }
+button, .site-header nav a, .section-link { font-weight: 600; }
+@media (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]), select, textarea { font-size: 1rem; }
 }
 
 input:not([type="checkbox"]):not([type="radio"]), select, textarea {
@@ -128,7 +136,7 @@ button:not(:disabled), a { transition: background-color 160ms ease, color 160ms 
 .event-card:hover, .story-card:hover { border-color: var(--color-orchid); box-shadow: 0 6px 22px color-mix(in srgb, var(--color-text) 5%, transparent); }
 .event-card > .event-poster { aspect-ratio: 16 / 10; }
 .event-card-body, .story-card-body { padding: 1.25rem; gap: 0.65rem; }
-.event-card-body .font-heading, .story-card-body .font-heading { font-size: 1.075rem; letter-spacing: -0.025em; }
+.event-card-body .font-heading, .story-card-body .font-heading { font-size: 1.125rem; letter-spacing: -0.01em; }
 .event-card-body > p { font-size: 0.9rem; }
 .section-heading { margin-bottom: 1.5rem; }
 .page-intro { position: relative; padding-block: 0.5rem 1rem; }
@@ -310,7 +318,7 @@ button:not(:disabled), a { transition: background-color 160ms ease, color 160ms 
 .polaroid { position: relative; }
 .polaroid::before { content: ""; position: absolute; z-index: 1; top: -0.6rem; left: 50%; width: 5.5rem; height: 1.4rem; transform: translateX(-50%) rotate(-3deg); background: color-mix(in srgb, var(--color-lilac, #c9b6f0) 70%, transparent); border-radius: 2px; box-shadow: 0 1px 2px color-mix(in srgb, var(--color-text) 10%, transparent); }
 .polaroid:nth-child(2)::before { transform: translateX(-50%) rotate(4deg); }
-.polaroid-caption { display: flex; align-items: center; justify-content: center; gap: 0.4rem; min-height: 2.25rem; margin-top: 0.6rem; padding-inline: 0.25rem; text-align: center; font-family: var(--font-heading); font-weight: 500; font-style: italic; font-size: 0.95rem; line-height: 1.3; color: var(--color-primary); }
+.polaroid-caption { display: flex; align-items: center; justify-content: center; gap: 0.4rem; min-height: 2.25rem; margin-top: 0.6rem; padding-inline: 0.25rem; text-align: center; font-family: var(--font-display); font-weight: 500; font-style: italic; font-size: 0.95rem; line-height: 1.3; color: var(--color-primary); }
 .polaroid .doodle.polaroid-caption-mark { position: static; flex: none; width: 0.9rem; height: 0.9rem; }
 .polaroid-caption-empty { color: var(--color-muted); font-weight: 400; }
 .gallery-strip-label { position: absolute; inset-inline: 0.5rem; bottom: 0.5rem; overflow: hidden; padding: 0.2rem 0.6rem; border-radius: 999px; background: color-mix(in srgb, var(--color-surface) 90%, transparent); color: var(--color-text); font-size: 0.75rem; font-weight: 500; text-align: center; white-space: nowrap; text-overflow: ellipsis; }
@@ -380,7 +388,7 @@ li:nth-child(even) > figure > .gallery-label { transform: rotate(1.5deg); }
 .story-header { position: relative; padding: 2rem; border-radius: 2rem 2rem 2rem 0.5rem; background: var(--color-hero); overflow: hidden; }
 .story-header .doodle-a { right: 1.5rem; top: 1.25rem; width: 2.25rem; height: 2.25rem; }
 .story-header .doodle-b { right: 4.5rem; bottom: 1rem; width: 4rem; height: 4rem; opacity: 0.7; }
-.story-body { font-size: 1.125rem; }
+.story-body { font-size: clamp(1.0625rem, 1rem + .25vw, 1.125rem); line-height: 1.75; }
 .story-end { display: flex; justify-content: center; margin-block: 2rem; }
 .story-end .doodle { position: static; width: 4rem; height: 2.5rem; }
 
@@ -422,7 +430,7 @@ li:nth-child(even) > figure > .gallery-label { transform: rotate(1.5deg); }
 .footer-description { margin-top: 0.75rem; font-size: 0.95rem; color: var(--color-band); }
 .footer-nav { display: flex; gap: 3rem; }
 .footer-nav-title { margin-bottom: 0.25rem; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-lilac); }
-.footer-wordmark { position: relative; z-index: 1; margin-block: 0 -0.2em; font-size: clamp(2rem, 6.6vw, 7.5rem); font-weight: 600; letter-spacing: -0.06em; line-height: 1; white-space: nowrap; color: var(--color-lilac); opacity: 0.95; user-select: none; }
+.footer-wordmark { position: relative; z-index: 1; margin-block: 0 -0.2em; font-size: clamp(2rem, 6.6vw, 7.5rem); font-weight: 600; letter-spacing: -0.035em; line-height: 1.1; white-space: normal; text-align: center; color: var(--color-lilac); opacity: 0.95; user-select: none; }
 .footer-loops { left: 38%; top: 3rem; width: 16rem; color: var(--color-accent); }
 .footer-doodle-1 { left: 45%; top: 2rem; width: 1.75rem; height: 1.75rem; }
 .footer-doodle-2 { right: 3%; top: 1.25rem; width: 1.5rem; height: 1.5rem; }
@@ -536,7 +544,7 @@ li:nth-child(even) > figure > .gallery-label { transform: rotate(1.5deg); }
 
 /* ------------------------------------------------------------------
  * Admin layer: the admin uses the website's look (lavender header,
- * Poppins, doodles, tinted rounded cards). Theme colours only.
+ * Fraunces and Quicksand, doodles, tinted rounded cards). Theme colours only.
  * ------------------------------------------------------------------ */
 .admin-site .rounded-card { border-radius: 1.5rem; }
 .admin-main { position: relative; isolation: isolate; }
