@@ -1,15 +1,11 @@
 @media (max-width: 767px) {
   #main .mobile-stories li:nth-child(n+4),
-  #main .story-scroll, #main .share-arrow, #main .episode-index { display: none; }
+  #main .share-arrow, #main .episode-index { display: none; }
 }
 
 @media (min-width: 768px) {
   #main .home-hero-title { font-weight: 500; letter-spacing: -.02em; }
-  #main .mobile-stories {
-    display: block;
-    position: relative;
-    width: min(100% - 56px, 1248px);
-  }
+  #main .mobile-stories { display: block; width: 100%; }
   #main .mobile-rail {
     display: flex;
     gap: 20px;
@@ -19,11 +15,15 @@
     scrollbar-width: thin;
     scrollbar-color: var(--color-orchid) transparent;
   }
-  /* Desktop story strip: three 400px cards with two 20px gaps. */
-  #main #recent-stories { width: min(100%, 1240px); scrollbar-width: none; }
-  #main #recent-stories::-webkit-scrollbar { display: none; }
-  #main .mobile-rail > li { flex: 0 0 400px; scroll-snap-align: start; min-width: 0; }
-  .mobile-stories .story-card { height: 360px; border-radius: 24px; }
+  #main #recent-stories {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    overflow: visible;
+    scroll-snap-type: none;
+  }
+  #recent-stories > li { min-width: 0; }
+  #main .mobile-episodes > li { flex: none; scroll-snap-align: start; min-width: 0; }
+  .mobile-stories .story-card { min-height: 360px; border-radius: 24px; }
   .mobile-stories .story-card:hover { transform: none; }
   .mobile-stories .story-card-cover { flex: none; aspect-ratio: auto; height: 200px; }
   .mobile-stories .story-card-cover::after {
@@ -47,9 +47,11 @@
     font-size: 18px;
     font-weight: 500;
     line-height: 23px;
-    white-space: nowrap;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
     overflow: hidden;
-    text-overflow: ellipsis;
+    overflow-wrap: anywhere;
     letter-spacing: normal;
   }
   .mobile-stories .story-card-excerpt { font-size: 15px; line-height: 21px; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
@@ -78,19 +80,6 @@
     font-weight: 500;
   }
   .mobile-stories .home-stories-share a { width: 150px; height: 44px; }
-  .story-scroll {
-    position: absolute;
-    top: 158px;
-    left: calc(100% + 8px);
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    color: var(--color-primary);
-    border-radius: 50%;
-    cursor: pointer;
-  }
-  .story-scroll:hover { background: var(--color-hero); }
   #main .home-podcast:has(.mobile-episodes) { border-radius: 40px 12px 40px 40px; padding: 40px 48px; }
   #main .mobile-episodes { gap: 16px; }
   #main .mobile-episodes > li { flex-basis: 220px; }
@@ -163,4 +152,8 @@
     border-radius: 50%;
   }
   .mobile-episodes a:hover .episode-play { background: var(--color-primary-hover); }
+}
+
+@media (min-width: 768px) and (max-width: 1099px) {
+  #main #recent-stories { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
