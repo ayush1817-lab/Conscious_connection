@@ -19,12 +19,15 @@
     .hero-doodle-3 { bottom: -2%; }
     .home-intro { margin: 0 auto; padding: 20px 16px 0; }
     .home-values { grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(6px,2.8vw,11px); }
-    .home-value { padding: 4px 5px 8px; align-items: center; gap: 4px; text-align: center; border-radius: 12px; min-height: 128px; }
+    .home-value { padding: 8px 3px 10px; gap: 4px; border-radius: 12px; min-height: 128px; }
     .home-value-art { width: 38px; height: 32px; margin: 0; }
-    .home-value-title { font-size: clamp(14px,3.8vw,16px); line-height: 1.25; min-height: 32px; font-weight: 400; }
+    .home-value-title { font-size: clamp(0.875rem,4vw,1.125rem); line-height: 1.3; min-height: 2lh; display: grid; align-items: center; font-weight: 900; }
+    @media (max-width: 459px) {
+      .home-value-title { min-height: 3lh; }
+    }
     .home-value-text { font-size: 13px; line-height: 1.4; overflow-wrap: anywhere; }
     .home-section { padding: 20px 16px 0; }
-    .home-section h2 { font-size: 1.5rem; font-weight: 400; line-height: 1.25; letter-spacing: normal; }
+    .home-section h2 { font-size: 1.5rem; font-weight: 900; line-height: 1.25; letter-spacing: normal; }
     .section-heading { align-items: end; gap: 0 4px; margin-bottom: 12px; }
     .section-link { font-size: 14px; min-height: 36px; }
     .home-events-grid, .polaroids, .mobile-rail, .gallery-strip {
@@ -58,7 +61,7 @@
     .mobile-stories .story-card-cover { height: 160px; aspect-ratio: auto; flex: none; }
     .mobile-stories .story-card-date { position: absolute; top: 133px; right: 8px; padding: 0 6px; border-radius: 12px; font-size: 12px; background: var(--color-surface); }
     .mobile-stories .story-card-body { padding: 8px 15px 14px; gap: 5px; }
-    .mobile-stories .story-card-body h3 { font-size: 1.125rem; font-weight: 400; line-height: 1.35; }
+    .mobile-stories .story-card-body h3 { font-size: 1.125rem; font-weight: 900; line-height: 1.35; }
     .mobile-stories .story-card-excerpt { font-size: 14px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
     .mobile-stories .story-card-body > span { background: var(--color-primary); color: white; border-radius: 18px; width: fit-content; padding: 0 15px; min-height: 36px; font-size: 14px; gap: 10px; }
     .home-stories-share { margin-top: 10px; padding: 16px 20px; font-weight: 600; }
@@ -68,7 +71,7 @@
     .mobile-episodes li { width: 144px; }
     .mobile-episodes a { display: block; position: relative; min-height: 168px; background: white; border-radius: 12px; overflow: hidden; color: var(--color-text); }
     .episode-label { display: flex; align-items: center; padding-inline: 12px; text-transform: uppercase; height: 50px; background: var(--color-band); font-size: 12px; font-weight: 600; letter-spacing: .05em; color: var(--color-primary); }
-    .mobile-episodes h3 { margin: 9px 12px 5px; font-size: 16px; line-height: 1.25; font-weight: 400; min-height: 40px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .mobile-episodes h3 { margin: 9px 12px 5px; font-size: 16px; line-height: 1.25; font-weight: 900; min-height: 40px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
     .episode-source,.mobile-episodes time { display: block; font-size: 12px; color: var(--color-muted); margin: 0 0 4px 12px; width: 80px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .mobile-episodes time { font-size: 12px; }
     .episode-play { position: absolute; bottom: 9px; right: 12px; display: grid; place-items: center; border-radius: 50%; width: 36px; height: 36px; background: var(--color-primary); color: white; }

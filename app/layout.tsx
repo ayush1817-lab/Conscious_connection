@@ -12,7 +12,7 @@ const body = Quicksand({
 
 const heading = Elsie({
   subsets: ["latin"],
-  weight: ["400", "900"],
+  weight: "900",
   variable: "--font-heading-loaded",
   display: "swap",
 });
