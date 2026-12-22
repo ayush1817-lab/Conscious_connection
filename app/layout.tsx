@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Quicksand } from "next/font/google";
+import { Elsie, Quicksand } from "next/font/google";
 import "./globals.css";
 import { siteUrl as siteUrlFromEnv } from "@/lib/links";
 
@@ -10,9 +10,9 @@ const body = Quicksand({
   display: "swap",
 });
 
-const heading = Fraunces({
+const heading = Elsie({
   subsets: ["latin"],
-  style: ["normal", "italic"],
+  weight: ["400", "900"],
   variable: "--font-heading-loaded",
   display: "swap",
 });
