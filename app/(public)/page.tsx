@@ -1,17 +1,19 @@
 import Link from "next/link";
 import { StoryCard } from "@/components/public/story-card";
-import { PlayIcon } from "@/components/public/icons";
+import { StoryRail } from "@/components/public/story-rail";
+import { ArrowRightIcon, PlayIcon } from "@/components/public/icons";
 import { podcastMedia } from "@/lib/content/podcast-media";
 import { formatShortDate } from "@/lib/format";
 import "./mobile-home.css";
-import { GalleryStrip, LatestPodcast, LatestStories, UpcomingEventsList } from "@/components/public/home-blocks";
+import "./desktop-home.css";
+import { GalleryStrip, UpcomingEventsList } from "@/components/public/home-blocks";
 import { HomeEvents, HomeGallery, HomeHero, HomeHost, HomeIntro, HomePhotos, HomePodcast, HomeRibbon, HomeStories } from "@/components/public/home-view";
 import { getHomeData } from "@/lib/public/home";
 
 // P1 Homepage: the admin's sections (Website content > Homepage), the next 3
-// events, latest stories, latest podcast and a gallery strip.
+// events, latest stories, podcast episodes and a gallery strip.
 export default async function HomePage() {
-  const { sections: s, events, places, stories, podcasts, podcast, media, gallery } = await getHomeData();
+  const { sections: s, events, places, stories, podcasts, podcast, media, gallery } = await getHomeData(4);
 
   return (
     <>
@@ -25,23 +27,22 @@ export default async function HomePage() {
       <HomePhotos s={s} />
       {stories.length ? (
         <HomeStories s={s}>
-          <LatestStories stories={stories} />
           <div className="mobile-stories">
-            <ul className="mobile-rail" aria-label="Recent stories and poetry">
+            <StoryRail>
               {stories.map((story, i) => (
                 <li key={story.id}><StoryCard story={story} tone={i} /></li>
               ))}
-            </ul>
+            </StoryRail>
             <div className="home-stories-share">
               <p>Got a story or poem?</p>
-              <Link href="/stories/share">Share yours</Link>
+              <Link href="/stories/share">Share yours <ArrowRightIcon size={16} className="share-arrow" /></Link>
             </div>
           </div>
         </HomeStories>
       ) : null}
       {podcast && media ? (
         <HomePodcast s={s}>
-          <LatestPodcast podcast={podcast} media={media} />
+          <Link className="episode-index" href="/podcasts">All episodes <ArrowRightIcon size={18} /></Link>
           <ul className="mobile-episodes mobile-rail" aria-label="Latest episodes">
             {podcasts.map(episode => {
               const source = podcastMedia(episode);
