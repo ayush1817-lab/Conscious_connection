@@ -1,63 +1,43 @@
-"use client";
-
-import { useRef } from "react";
 import { COUNTIES } from "@/lib/counties";
-import type { When } from "@/lib/public/events";
+import { GENRES, type Genre, type When } from "@/lib/public/events";
+import { ClockIcon, PinIcon } from "./icons";
 
-const WHEN_OPTIONS: { value: When; label: string }[] = [
-  { value: "all", label: "All upcoming" },
-  { value: "week", label: "This week" },
-  { value: "month", label: "This month" },
-];
+const times = [["all", "All"], ["today", "Today"], ["week", "This week"], ["future", "Future"], ["month", "This month"]] as const;
 
-// A plain GET form, so filters work without JavaScript and are shareable links
-// (/events?county=clare&when=month). With JavaScript, changing a filter applies it at once.
-export function EventFilters({ county, when }: { county: string; when: When }) {
-  const formRef = useRef<HTMLFormElement>(null);
-  const apply = () => formRef.current?.requestSubmit();
-
+export function EventFilters({ county, genre, when }: { county: string; genre?: Genre; when: When }) {
   return (
-    <form ref={formRef} action="/events" className="event-filters flex flex-col gap-5 rounded-card border border-border p-5">
-      <p className="font-heading text-lg font-semibold">Find your people</p>
-      <div>
-        <label htmlFor="filter-county" className="mb-1 block font-medium">
-          County
+    <form action="/events" method="get" aria-label="Filter events" key={[county, genre, when].join(":")}>
+      <div className="discover-filters">
+        <h2>Find your people</h2>
+        <label>County
+          <span><PinIcon size={18} />
+            <select id="filter-county" name="county" defaultValue={county}>
+              <option value="">All counties</option>
+              {COUNTIES.map(c => <option key={c.slug} value={c.slug}>{c.name.replace(/^Co\. /, "")}</option>)}
+            </select>
+          </span>
         </label>
-        <select
-          id="filter-county"
-          name="county"
-          defaultValue={county}
-          className="min-h-tap w-full rounded-control border border-control-border bg-surface px-3 text-text"
-          onChange={apply}
-        >
-          <option value="">All counties</option>
-          {COUNTIES.map((c) => (
-            <option key={c.slug} value={c.slug}>
-              {c.name}
-            </option>
-          ))}
-        </select>
+        <label>Genre
+          <span><b aria-hidden>✦</b>
+            <select name="genre" defaultValue={genre ?? ""}>
+              <option value="">All genres</option>
+              {GENRES.map(g => <option key={g}>{g}</option>)}
+            </select>
+          </span>
+        </label>
+        <label className="discover-when">When
+          <span><ClockIcon size={18} />
+            <select name="when" defaultValue={when}>
+              {times.map(([value, label]) => <option key={value} value={value}>{value === "all" ? "All upcoming events" : label}</option>)}
+            </select>
+          </span>
+        </label>
+        <button type="submit">Show events</button>
       </div>
-      <fieldset>
-        <legend className="mb-2 font-medium">When</legend>
-        <div className="when-chips flex flex-wrap gap-2">
-          {WHEN_OPTIONS.map((o) => (
-            <label key={o.value} className="when-chip">
-              <input type="radio" name="when" value={o.value} defaultChecked={when === o.value} onChange={apply} className="sr-only" />
-              <span>{o.label}</span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
-      <div className="flex flex-wrap items-center gap-4">
-        <button type="submit" className="min-h-tap rounded-control bg-primary px-5 font-medium text-on-primary hover:bg-primary-hover">
-          Show events
-        </button>
-        {county || when !== "all" ? (
-          <a href="/events" className="flex min-h-tap items-center font-medium text-primary underline underline-offset-4">
-            Clear filters
-          </a>
-        ) : null}
+      <div className="discover-tabs" role="group" aria-label="Browse events by time">
+        {times.map(([value, label]) => (
+          <button type="submit" name="period" key={value} value={value} aria-pressed={when === value}>{label}</button>
+        ))}
       </div>
     </form>
   );

@@ -1,5 +1,5 @@
 import "server-only";
-import { endOfDublinMonth, endOfDublinWeek } from "@/lib/dublin-time";
+import { dublinParts, dublinToUtc, endOfDublinMonth, endOfDublinWeek } from "@/lib/dublin-time";
 import { createPublicClient } from "@/lib/supabase/public";
 import { isMissingSchema, warnMissingSchema } from "./schema-guard";
 
@@ -76,7 +76,30 @@ export function seriesOf(event: PublicEvent) {
 export const PAGE_SIZE = 12;
 export const FEW_PLACES = 5; // "X places left" shows only below this (spec section 7)
 
-export type When = "week" | "month" | "all";
+export type When = "today" | "week" | "future" | "month" | "all";
+export const GENRES = ["Coffee", "Walk", "Fun", "Talk", "Party", "Other"] as const;
+export type Genre = typeof GENRES[number];
+
+// The public listing has no genre column. Prefer explicit words in the title.
+const patterns: [Genre, RegExp][] = [
+  ["Walk", /\b(walks?|walking|hikes?|hiking|strolls?|ramble)\b/i],
+  ["Coffee", /\b(coffee|caf[eé]|cuppa|brunch|tea)\b/i],
+  ["Party", /\b(part(y|ies)|celebration|disco|dance|socials?|night out)\b/i],
+  ["Talk", /\b(talks?|discussion|conversation|panel|stories|book club|seminar)\b/i],
+  ["Fun", /\b(fun|creative|workshop|crafts?|art|games?|quiz|cinema|music|painting|karaoke)\b/i],
+];
+export function eventGenre(event: Pick<PublicEvent, "title" | "description">): Genre {
+  for (const text of [event.title, event.description]) {
+    const match = patterns.find(([, pattern]) => pattern.test(text));
+    if (match) return match[0];
+  }
+  return "Other";
+}
+
+export function endOfToday(now: Date) {
+  const { year, month, day } = dublinParts(now);
+  return dublinToUtc(year, month, day + 1);
+}
 
 // Columns that existed before the recurring events update, for the fallback below.
 const LEGACY_COLUMNS = "id, title, county, start_at, end_at, description, poster_path, capacity" as const;
@@ -125,15 +148,40 @@ export async function getUpcomingEvents(limit: number): Promise<PublicEvent[]> {
 
 // P2: soonest first, filtered by county name and time window, PAGE_SIZE per page.
 // A recurring event is listed once, at its next date.
-export async function listEvents({ county, when, page }: { county: string | null; when: When; page: number }) {
+export async function listEvents({ county, when, page, genre, now = new Date() }: {
+  county: string | null; when: When; page: number; genre?: Genre; now?: Date;
+}) {
   const from = (page - 1) * PAGE_SIZE;
-  const { data, count, error } = await withListing(({ query, start }) => {
+  const read = (offset: number, size: number) => withListing(({ query, start }) => {
     if (county) query = query.eq("county", county);
-    if (when === "week") query = query.lt(start, endOfDublinWeek().toISOString());
-    if (when === "month") query = query.lt(start, endOfDublinMonth().toISOString());
-    return query.order(start).order("id").range(from, from + PAGE_SIZE - 1);
+    if (when === "today") query = query.lt(start, endOfToday(now).toISOString());
+    if (when === "week") query = query.lt(start, endOfDublinWeek(now).toISOString());
+    if (when === "future") query = query.gte(start, endOfDublinWeek(now).toISOString());
+    if (when === "month") query = query.lt(start, endOfDublinMonth(now).toISOString());
+    return query.order(start).order("id").range(offset, offset + size - 1);
   });
-  // Asking for a page past the end is an error in PostgREST; treat it as empty.
+
+  // Apply the inferred genre before pagination so matches on later pages count.
+  if (genre) {
+    const events: PublicEvent[] = [];
+    let total = 0;
+    let offset = 0;
+    do {
+      const { data, count, error } = await read(offset, 100);
+      if (error?.code === "PGRST103") break;
+      if (error) throw error;
+      const batch = rows(data);
+      for (const event of batch) {
+        if (eventGenre(event) !== genre) continue;
+        if (total >= from && events.length < PAGE_SIZE) events.push(event);
+        total++;
+      }
+      offset += batch.length;
+      if (!batch.length || offset >= (count ?? offset)) break;
+    } while (true);
+    return { events, total };
+  }
+  const { data, count, error } = await read(from, PAGE_SIZE);
   if (error && error.code !== "PGRST103") throw error;
   return { events: rows(data), total: count ?? 0 };
 }
