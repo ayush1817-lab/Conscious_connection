@@ -76,12 +76,14 @@
   --radius-card: var(--radius-card);
 
   --font-sans: var(--font-body);
+  --font-mono: var(--font-body);
   --font-heading: var(--font-display);
 
   --spacing-tap: var(--size-tap-target);
 }
 
 html {
+  font-family: var(--font-body);
   font-size: 16px; /* minimum body text */
 }
 
@@ -103,7 +105,19 @@ h1, h2, h3, h4, h5, h6, .font-heading, .footer-wordmark, .event-form legend {
 }
 h1, h2 { text-wrap: balance; }
 .story-pull-quote, .story-quote, .hero-sticker { font-family: var(--font-display); }
-.site-wordmark, button, input, select, textarea { font-family: var(--font-body); }
+/* Keep native controls and browser-created labels on the UI face.
+   Low specificity lets a title inside an interactive element use Fraunces. */
+:where(button, input, select, option, optgroup, textarea, code, pre, kbd, samp) {
+  font-family: var(--font-body);
+}
+::placeholder, ::file-selector-button { font-family: inherit; }
+.site-wordmark, .home-hero-copy a, .home-host-copy a,
+.footer-nav-title, .event-form-col-title, .submit-tips > .font-semibold,
+.submit-step .block.font-semibold, .admin-home-card .text-xl,
+.area-group-title, .preview-toolbar-title {
+  font-family: var(--font-display);
+}
+.home-hero-copy a, .home-host-copy a { font-weight: 500; }
 button, .site-header nav a, .section-link { font-weight: 600; }
 @media (max-width: 767px) {
   input:not([type="checkbox"]):not([type="radio"]), select, textarea { font-size: 1rem; }
@@ -123,7 +137,7 @@ button:not(:disabled), a { transition: background-color 160ms ease, color 160ms 
 
 .site-header { border-color: var(--color-border); background: var(--color-hero); }
 .site-header-inner { min-height: 4.75rem; }
-.site-wordmark { gap: 0.6rem; font-size: 1.15rem; letter-spacing: -0.04em; color: var(--color-text); }
+.site-wordmark { gap: 0.6rem; font-size: 1.15rem; letter-spacing: -0.02em; color: var(--color-text); }
 
 .home-hero { position: relative; overflow: clip; }
 .home-hero-inner { position: relative; padding-block: clamp(1.5rem, 2.5vw, 2.5rem); gap: clamp(2rem, 4vw, 4rem); }
@@ -429,7 +443,7 @@ li:nth-child(even) > figure > .gallery-label { transform: rotate(1.5deg); }
 .footer-brand .brand-mark { color: var(--color-lilac); }
 .footer-description { margin-top: 0.75rem; font-size: 0.95rem; color: var(--color-band); }
 .footer-nav { display: flex; gap: 3rem; }
-.footer-nav-title { margin-bottom: 0.25rem; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-lilac); }
+.footer-nav-title { margin-bottom: 0.25rem; font-size: 1.125rem; font-weight: 600; line-height: 1.3; color: var(--color-lilac); }
 .footer-wordmark { position: relative; z-index: 1; margin-block: 0 -0.2em; font-size: clamp(2rem, 6.6vw, 7.5rem); font-weight: 600; letter-spacing: -0.035em; line-height: 1.1; white-space: normal; text-align: center; color: var(--color-lilac); opacity: 0.95; user-select: none; }
 .footer-loops { left: 38%; top: 3rem; width: 16rem; color: var(--color-accent); }
 .footer-doodle-1 { left: 45%; top: 2rem; width: 1.75rem; height: 1.75rem; }
@@ -522,7 +536,7 @@ li:nth-child(even) > figure > .gallery-label { transform: rotate(1.5deg); }
 .event-form-col .repeat-fields { grid-template-columns: minmax(0, 1fr); }
 .event-row .poster-doodle-loop, .event-row .poster-placeholder > span:last-child { display: none; }
 .event-card .poster-doodle-loop { width: 4rem; height: 4rem; left: 5%; top: 6%; }
-.event-form-col-title { font-size: 0.8rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-primary); }
+.event-form-col-title { font-size: 1.125rem; font-weight: 600; line-height: 1.3; color: var(--color-primary); }
 
 @media (min-width: 640px) {
   .home-events-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
