@@ -1,7 +1,8 @@
+import { EpisodeAction } from "./episode-action";
 import type { Metadata } from "next";
 import { PageIntro } from "@/components/public/section-heading";
 import { PodcastPlayer } from "@/components/public/podcast-player";
-import { podcastMedia } from "@/lib/content/podcast-media";
+import { podcastMedia, SOURCE_LABELS } from "@/lib/content/podcast-media";
 import { formatDate } from "@/lib/format";
 import { getPageIntro, getPodcasts } from "@/lib/public/content";
 
@@ -17,18 +18,22 @@ export default async function PodcastsPage() {
     .filter((p): p is typeof p & { media: NonNullable<typeof p.media> } => p.media !== null);
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-10">
+    <div className="podcast-library">
       <PageIntro title={intro.heading} intro={intro.body} eyebrow={intro.eyebrow} illustration="podcast" />
       {podcasts.length ? (
-        <ul className="space-y-8">
+        <ul className="podcast-grid">
           {podcasts.map((p) => (
-            <li key={p.id} className="grid gap-4 rounded-card border border-border bg-surface p-4 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] md:p-6">
-              <PodcastPlayer media={p.media} title={p.title} />
-              <div>
-                <h2 className="font-heading text-xl font-semibold">{p.title}</h2>
-                {p.published_at ? <p className="mt-1 text-sm text-muted">{formatDate(p.published_at)}</p> : null}
-                {p.description ? <p className="mt-2 text-muted">{p.description}</p> : null}
-              </div>
+            <li key={p.id} className="podcast-tile">
+              <span className="podcast-band">Podcast</span>
+              <h2>{p.title}</h2>
+              <p className="podcast-meta">
+                {p.media.kind === "link" ? p.media.host : SOURCE_LABELS[p.media.kind]}
+                {p.published_at && <time dateTime={p.published_at}>{formatDate(p.published_at)}</time>}
+              </p>
+              <EpisodeAction title={p.title} href={p.media.kind === "link" ? p.media.url : undefined}>
+                {p.media.kind !== "link" && <PodcastPlayer media={p.media} title={p.title} />}
+                {p.description && <p className="mt-3 text-muted">{p.description}</p>}
+              </EpisodeAction>
             </li>
           ))}
         </ul>

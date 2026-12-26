@@ -1,18 +1,19 @@
 import type { Metadata, Viewport } from "next";
-import { Elsie, Quicksand } from "next/font/google";
+import { Fraunces, Poppins } from "next/font/google";
 import "./globals.css";
 import { siteUrl as siteUrlFromEnv } from "@/lib/links";
 
 // Self-hosted at build time by next/font: no requests to Google from visitors' browsers.
-const body = Quicksand({
+const body = Poppins({
+  weight: ["400", "500", "600", "700"],
   subsets: ["latin"],
   variable: "--font-body-loaded",
   display: "swap",
 });
 
-const heading = Elsie({
+const heading = Fraunces({
   subsets: ["latin"],
-  weight: "900",
+  weight: "400",
   variable: "--font-heading-loaded",
   display: "swap",
 });
